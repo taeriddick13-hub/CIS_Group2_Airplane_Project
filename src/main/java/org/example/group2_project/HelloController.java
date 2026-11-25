@@ -1,5 +1,7 @@
 package org.example.group2_project;
 
+import common.Action;
+import common.VO;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -23,7 +25,10 @@ public class HelloController {
             return;
         }
 
-        welcomeText.setText("Welcome to JavaFX Application!");
+        VO vo = new VO();
+        vo.username = username.getText();
+        vo.password = password.getText();
+        vo.action = Action.LOGIN;
     }
 
     @FXML
