@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToWidth="true" prefHeight="520.0" prefWidth="360.0"
+            xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.group2_project.SignInController">
+    <content>
+        <VBox alignment="CENTER" spacing="12.0">
+            <padding>
+                <Insets bottom="20.0" left="24.0" right="24.0" top="20.0"/>
+            </padding>
+            <Label style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Create Account"/>
+            <TextField fx:id="username" promptText="Username"/>
+            <PasswordField fx:id="password" promptText="Password"/>
+            <TextField fx:id="email" promptText="Email"/>
+            <TextField fx:id="firstName" promptText="First name"/>
+            <TextField fx:id="lastName" promptText="Last name"/>
+            <TextField fx:id="address" promptText="Address"/>
+            <TextField fx:id="zip" promptText="ZIP code"/>
+            <TextField fx:id="state" promptText="State"/>
+            <Button onAction="#onCreateAccountClick" prefWidth="160.0" text="Create Account"/>
+            <Label fx:id="status" wrapText="true"/>
+            <Button onAction="#onBackToLoginClick" text="Back to Log In"/>
+        </VBox>
+    </content>
+</ScrollPane>

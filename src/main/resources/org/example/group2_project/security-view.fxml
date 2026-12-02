@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER_LEFT" prefHeight="269.0" prefWidth="410.0" spacing="14.0" style="-fx-background-color: #f4f6f8;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.group2_project.SecurityController">
+   <padding>
+      <Insets bottom="32.0" left="36.0" right="36.0" top="32.0" />
+   </padding>
+   <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #526579;" text="ACCOUNT SECURITY" />
+   <Label style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #172b4d;" text="Your security question" />
+   <Label style="-fx-font-size: 13px; -fx-text-fill: #526579;" wrapText="true" />
+   <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #253858;" text="What was the name of your favorite teacher?" wrapText="true" />
+   <TextField fx:id="securityAnswer" promptText="Enter your answer" style="-fx-pref-height: 40px; -fx-font-size: 14px;" />
+   <Label fx:id="status" wrapText="true" />
+   <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="12.0">
+      <Button mnemonicParsing="false" onAction="#onBackToSignInClick" prefHeight="32.0" prefWidth="100.0" text="Back" />
+      <Region HBox.hgrow="ALWAYS" />
+      <Button mnemonicParsing="false" onAction="#onRegisterClick" prefHeight="32.0" prefWidth="100.0" text="Register" />
+   </HBox>
+</VBox>
