@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
@@ -7,7 +8,7 @@
     <children>
         <BorderPane layoutX="194.0" layoutY="86.0" prefHeight="200.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
 
-        <HBox prefHeight="100.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" spacing="10.0">
+        <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
 
                 <TableView fx:id="flightTable" prefHeight="400.0" prefWidth="586.0" HBox.hgrow="ALWAYS">
@@ -49,9 +50,12 @@
                     <children>
                         <HBox alignment="CENTER" prefHeight="90.0" prefWidth="590.0" spacing="10.0" GridPane.columnSpan="2" GridPane.rowIndex="9">
                             <children>
-                                <Button fx:id="btnAdd" mnemonicParsing="false" text="Add" />
-                                <Button fx:id="btnUpdate" mnemonicParsing="false" text="Update" />
-                                <Button fx:id="btnDelete" mnemonicParsing="false" prefHeight="34.0" prefWidth="54.0" text="Button" HBox.hgrow="ALWAYS" />
+                                <Button fx:id="btnAdd" mnemonicParsing="false" onAction="#onAddClick" prefHeight="30.0" prefWidth="51.0" text="Add">
+                           <HBox.margin>
+                              <Insets />
+                           </HBox.margin></Button>
+                                <Button fx:id="btnUpdate" mnemonicParsing="false" onAction="#onUpdateClick" prefHeight="30.0" prefWidth="60.0" text="Update" />
+                                <Button fx:id="btnDelete" mnemonicParsing="false" onAction="#onDeleteClick" prefHeight="33.0" prefWidth="58.0" text="Delete" HBox.hgrow="ALWAYS" />
                             </children>
                         </HBox>
 
