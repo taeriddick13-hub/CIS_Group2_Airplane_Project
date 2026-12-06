@@ -11,7 +11,7 @@
         <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
 
-                <TableView fx:id="flightTable" prefHeight="400.0" prefWidth="586.0" HBox.hgrow="ALWAYS">
+                <TableView fx:id="flightTable" prefHeight="400.0" prefWidth="482.0" HBox.hgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colFlightId" prefWidth="63.0" text="FlightId" />
                         <TableColumn fx:id="colFlightNumber" prefWidth="97.0" text="Flight Number" />
@@ -48,8 +48,9 @@
                     </rowConstraints>
 
                     <children>
-                        <HBox alignment="CENTER" prefHeight="90.0" prefWidth="590.0" spacing="10.0" GridPane.columnSpan="2" GridPane.rowIndex="9">
+                        <HBox alignment="CENTER" prefHeight="90.0" prefWidth="590.0" spacing="10.0" GridPane.columnSpan="2" GridPane.halignment="CENTER" GridPane.rowIndex="9" GridPane.valignment="CENTER">
                             <children>
+                        <Button fx:id="btnBack" mnemonicParsing="false" onAction="#onBackToMainMenuClick" prefHeight="37.0" prefWidth="60.0" text="Back To MainMenu" />
                                 <Button fx:id="btnAdd" mnemonicParsing="false" onAction="#onAddClick" prefHeight="30.0" prefWidth="51.0" text="Add">
                            <HBox.margin>
                               <Insets />

@@ -89,6 +89,18 @@ public class AdminController {
     }
 
     @FXML
+    private void onBackToMainMenuClick() {
+        try {
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
+            javafx.scene.Scene scene = new javafx.scene.Scene(loader.load());
+            javafx.stage.Stage stage = (javafx.stage.Stage) btnAdd.getScene().getWindow();
+            stage.setScene(scene);
+        } catch (Exception e) {
+            showAlert("Error", "Could not return to main menu.");
+        }
+    }
+
+    @FXML
     private void onUpdateClick() {
         try {
             int flightId = Integer.parseInt(tfFlightId.getText().trim());

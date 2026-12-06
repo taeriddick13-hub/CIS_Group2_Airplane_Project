@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.group2_project.FlightSearchController">
+   <children>
+      <VBox fx:id="mainVBox" layoutX="126.0" layoutY="50.0" prefHeight="200.0" prefWidth="100.0" spacing="15.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
+         <children>
+            <Label text="Search Flights">
+               <font>
+                  <Font name="System Bold" size="20.0" />
+               </font>
+            </Label>
+            <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+               <children>
+                  <TextField fx:id="tfFromCity" prefWidth="150.0" promptText="From City" />
+                  <TextField fx:id="tfToCity" prefWidth="150.0" promptText="To City" />
+                  <DatePicker fx:id="dpDepartDate" promptText="Departure Date" />
+                  <Button fx:id="btnSearch" mnemonicParsing="false" onAction="#onSearchClick" text="Search" />
+               </children>
+            </HBox>
+            <TableView fx:id="searchTable" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+              <columns>
+                <TableColumn fx:id="colFlightNum" prefWidth="100.0" text="Flight #" />
+                <TableColumn fx:id="colOrigin" prefWidth="120.0" text="From" />
+                  <TableColumn fx:id="colDestination" prefWidth="120.0" text="To" />
+                  <TableColumn fx:id="colDepart" prefWidth="150.0" text="Depart Time" />
+                  <TableColumn fx:id="colArrive" prefWidth="150.0" text="Arrive Time" />
+                  <TableColumn fx:id="colPrice" text="Price" />
+                  <TableColumn fx:id="colSeatsAvailable" prefWidth="120.0" text="Seats Available" />
+              </columns>
+            </TableView>
+            <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0">
+               <children>
+                  <Button mnemonicParsing="false" onAction="#onBackToMainMenuClick" text="Back To Main Menu" />
+               </children></HBox>
+         </children></VBox>
+   </children>
+</AnchorPane>
