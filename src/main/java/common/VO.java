@@ -3,6 +3,8 @@ package common;
 // CONTAINS VO (VALUE OBJECT) FOR USER, CUSTOMER, ADMIN AND FLIGHT
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 
 public class VO {
     private String username;
@@ -92,6 +94,7 @@ public class VO {
         private String ssn;
         private String securityQuestion;
         private String securityAnswer;
+        private final List<Flight> bookedFlights = new ArrayList<>();
 
         public User() {}
 
@@ -119,6 +122,8 @@ public class VO {
 
         public int getUser_Id() { return user_Id; }
         public void setUser_Id(int user_Id) { this.user_Id = user_Id; }
+
+        public List<Flight> getBookedFlights() { return bookedFlights; }
 
         public String getFirstName() { return first_name; }
         public void setFirstName(String firstName) { this.first_name = firstName; }
@@ -216,7 +221,7 @@ public class VO {
         }
 
         public Flight(int FlightId, String FlightNumber, String OriginalCity, String DestinationCity, Timestamp DepartTime,
-                      Timestamp ArriveTime, int MaxCapacity, int CurrentPassengers, int Price) {
+                      Timestamp ArriveTime, int MaxCapacity, int CurrentPassengers, double Price) {
             this.FlightId = FlightId;
             this.FlightNumber = FlightNumber;
             this.OriginalCity = OriginalCity;
@@ -266,6 +271,10 @@ public class VO {
             return Price;
         }
 
+        public String getSeatsSummary() {
+            return CurrentPassengers + " / " + MaxCapacity;
+        }
+
         //Setters
 
         public void setFlightId(int FlightId) {
@@ -311,6 +320,12 @@ public class VO {
 
         public int getSeatsAvailable() {
             return MaxCapacity - CurrentPassengers;
+        }
+
+        public boolean overlapsWith(Flight other) {
+            if (other == null) return false;
+            return this.DepartTime.before(other.ArriveTime)
+                    && other.DepartTime.before(this.ArriveTime);
         }
 
         @Override
