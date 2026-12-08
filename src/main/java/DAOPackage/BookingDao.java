@@ -20,7 +20,7 @@ public class BookingDao {
 
     // Creates a booking and increments booked_seats atomically inside a transaction
     public boolean createBooking(Booking booking) {
-        String insertSql = "INSERT INTO bookings (my_row_id, flight_id, booked_at) VALUES (?, ?, ?)";
+        String insertSql = "INSERT INTO bookings (user_id, flight_id, booked_at) VALUES (?, ?, ?)";
         String incrementSeatSql = "UPDATE flights SET booked_seats = booked_seats + 1 " +
                 "WHERE flight_id = ? AND booked_seats < total_seats";
 
@@ -64,7 +64,7 @@ public class BookingDao {
 
     // Deletes a booking from the user's account and frees a seat on the flight
     public boolean cancelBooking(int bookingId, int userId, int flightId) {
-        String deleteSql = "DELETE FROM bookings WHERE booking_id = ? AND my_row_id = ?";
+        String deleteSql = "DELETE FROM bookings WHERE booking_id = ? AND user_id = ?";
         String decrementSeatSql = "UPDATE flights SET booked_seats = booked_seats - 1 " +
                 "WHERE flight_id = ? AND booked_seats > 0";
 
@@ -101,12 +101,12 @@ public class BookingDao {
     // Loads all reservations and flight details for a user after login (Requirement 10)
     public List<Booking> getBookingsByUserId(int userId) {
         List<Booking> bookings = new ArrayList<>();
-        String sql = "SELECT b.booking_id, b.my_row_id, b.booked_at, " +
+        String sql = "SELECT b.booking_id, b.user_id, b.booked_at, " +
                 "f.flight_id, f.flight_number, f.from_city, f.to_city, " +
                 "f.departure_time, f.arrival_time, f.total_seats, f.booked_seats, f.price " +
                 "FROM bookings b " +
                 "JOIN flights f ON b.flight_id = f.flight_id " +
-                "WHERE b.my_row_id = ? " +
+                "WHERE b.user_id = ? " +
                 "ORDER BY f.departure_time ASC";
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -130,7 +130,7 @@ public class BookingDao {
                     LocalDateTime bookedAt = rs.getTimestamp("booked_at").toLocalDateTime();
                     bookings.add(new Booking(
                             rs.getInt("booking_id"),
-                            rs.getInt("my_row_id"),
+                            rs.getInt("user_id"),
                             flight,
                             bookedAt
                     ));
