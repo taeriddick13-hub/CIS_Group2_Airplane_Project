@@ -28,6 +28,14 @@ public class Facade {
         return user;
     }
 
+    public String getSecurityQuestion(String username) throws Exception {
+        return new DBUtil().getSecurityQuestion(username);
+    }
+
+    public VO.Customer recoverCustomer(String username, String answer) throws Exception {
+        return new DBUtil().recoverCustomer(username, answer);
+    }
+
     public void register(VO vo) throws Exception {
         DBUtil dbManager = new DBUtil();
         dbManager.register(vo);

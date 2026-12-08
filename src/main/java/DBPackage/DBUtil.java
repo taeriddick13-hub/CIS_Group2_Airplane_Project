@@ -65,6 +65,53 @@ public class DBUtil {
         }
     }
 
+    public String getSecurityQuestion(String username) throws SQLException {
+        String sql = "SELECT security_question FROM users WHERE username = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getString("security_question") : null;
+            }
+        }
+    }
+
+    public VO.Customer recoverCustomer(String username, String answer) throws SQLException {
+        String sql = "SELECT user_id, first_name, last_name, address, zip, state, email, ssn, "
+                + "security_question, security_answer, role FROM users WHERE username = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (!rs.next()
+                        || !"CUSTOMER".equalsIgnoreCase(rs.getString("role"))
+                        || !equalsAnswer(answer, rs.getString("security_answer"))) {
+                    return null;
+                }
+
+                VO userData = new VO();
+                return userData.new Customer(
+                        rs.getInt("user_id"),
+                        rs.getString("first_name"),
+                        rs.getString("last_name"),
+                        rs.getString("address"),
+                        rs.getString("zip"),
+                        rs.getString("state"),
+                        username,
+                        null,
+                        rs.getString("email"),
+                        rs.getString("ssn"),
+                        rs.getString("security_question"),
+                        rs.getString("security_answer"));
+            }
+        }
+    }
+
+    private static boolean equalsAnswer(String supplied, String stored) {
+        return supplied != null && stored != null
+                && supplied.trim().equalsIgnoreCase(stored.trim());
+    }
+
     public void register(VO vo) throws SQLException {
         String sql = "INSERT INTO users "
                 + "(username, password, email, first_name, last_name, address, zip, state, "

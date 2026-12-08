@@ -1,6 +1,5 @@
 package org.example.group2_project;
 
-import common.Action;
 import common.VO;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -62,6 +61,21 @@ public class HelloController {
             stage.setScene(scene);
         } catch (IOException e) {
             welcomeText.setText("Unable to open the sign-up page.");
+        }
+    }
+
+    @FXML
+    private void onForgotPasswordClick() {
+        try {
+            FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("forgot-password-view.fxml"));
+            Scene scene = new Scene(loader.load());
+            ForgotPasswordController controller = loader.getController();
+            controller.setUsername(username.getText().trim());
+            Stage stage = (Stage) username.getScene().getWindow();
+            stage.setTitle("Forgot Password");
+            stage.setScene(scene);
+        } catch (IOException e) {
+            welcomeText.setText("Unable to open the password recovery page.");
         }
     }
 }
