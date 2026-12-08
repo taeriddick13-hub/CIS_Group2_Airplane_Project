@@ -19,9 +19,18 @@ public class Bizlogic {
 
         @Override
         public VO.User login(String username, String password) throws CustomExceptions.CustomException {
-            // TODO: Authenticate against dbManager and return a VO.User,
-            // or throw CustomExceptions.CustomException if login fails.
-            throw new UnsupportedOperationException("login not implemented yet");
+            try {
+                VO credentials = new VO();
+                credentials.setUsername(username);
+                credentials.setPassword(password);
+                VO.User user = dbManager.login(credentials);
+                if (user == null) {
+                    throw new CustomExceptions.CustomException("Invalid username or password.");
+                }
+                return user;
+            } catch (java.sql.SQLException e) {
+                throw new CustomExceptions.CustomException("Unable to authenticate: " + e.getMessage(), e);
+            }
         }
     }
 }

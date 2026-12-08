@@ -32,11 +32,24 @@ public class HelloController {
             return;
         }
 
-        FXMLLoader loader = new FXMLLoader(HelloController.class.getResource("customer-view.fxml"));
         Stage stage = (Stage) welcomeText.getScene().getWindow();
-        Scene scene = new Scene(loader.load());
-        stage.setTitle("Login");
-        stage.setScene(scene);
+        try {
+            VO.User user = facade.login(username.getText().trim(), password.getText());
+            if (user.canManageFlights()) {
+                FXMLLoader loader = new FXMLLoader(HelloController.class.getResource("admin-view.fxml"));
+                stage.setTitle("Admin Dashboard");
+                stage.setScene(new Scene(loader.load()));
+            } else {
+                FXMLLoader loader = new FXMLLoader(HelloController.class.getResource("customer-view.fxml"));
+                Scene scene = new Scene(loader.load());
+                CustomerDashboardController controller = loader.getController();
+                stage.setTitle("Customer Dashboard");
+                stage.setScene(scene);
+                controller.setCustomer((VO.Customer) user);
+            }
+        } catch (Exception e) {
+            welcomeText.setText(e.getMessage());
+        }
     }
 
     @FXML

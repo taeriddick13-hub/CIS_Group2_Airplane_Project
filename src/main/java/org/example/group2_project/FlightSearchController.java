@@ -1,7 +1,6 @@
 package org.example.group2_project;
 
 import DBPackage.FlightDao;
-import common.Flight;
 import common.VO;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -25,18 +24,18 @@ public class FlightSearchController {
     @FXML private TextField tfToCity;
     @FXML private DatePicker dpDepartDate;
 
-    @FXML private TableView<Flight> searchTable;
-    @FXML private TableColumn<Flight, String> colFlightNum;
-    @FXML private TableColumn<Flight, String> colOrigin;
-    @FXML private TableColumn<Flight, String> colDestination;
-    @FXML private TableColumn<Flight, Timestamp> colDepart;
-    @FXML private TableColumn<Flight, Timestamp> colArrive;
-    @FXML private TableColumn<Flight, Double> colPrice;
-    @FXML private TableColumn<Flight, Integer> colSeatsAvailable;
+    @FXML private TableView<VO.Flight> searchTable;
+    @FXML private TableColumn<VO.Flight, String> colFlightNum;
+    @FXML private TableColumn<VO.Flight, String> colOrigin;
+    @FXML private TableColumn<VO.Flight, String> colDestination;
+    @FXML private TableColumn<VO.Flight, Timestamp> colDepart;
+    @FXML private TableColumn<VO.Flight, Timestamp> colArrive;
+    @FXML private TableColumn<VO.Flight, Double> colPrice;
+    @FXML private TableColumn<VO.Flight, Integer> colSeatsAvailable;
 
     // 2. Set up the DAO and the list for the table
     private final FlightDao flightDao = new FlightDao();
-    private final ObservableList<Flight> searchResults = FXCollections.observableArrayList();
+    private final ObservableList<VO.Flight> searchResults = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -92,7 +91,7 @@ public class FlightSearchController {
         try {
             // Call your DAO!
             List<VO.Flight> results = flightDao.searchFlights(from, to, sqlDate);
-            searchResults.setAll((Flight) results);
+            searchResults.setAll(results);
             searchTable.setItems(searchResults);
 
             if (results.isEmpty()) {

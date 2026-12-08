@@ -22,6 +22,16 @@ public class Facade {
         return this.currentUser;
     }
 
+    public VO.User login(String username, String password) throws Exception {
+        VO.User user = bizlogic.login(username, password);
+        this.currentUser = user;
+        return user;
+    }
+
+    public void register(VO vo) throws Exception {
+        DBUtil dbManager = new DBUtil();
+        dbManager.register(vo);
+    }
 
     public void process(VO vo) {
         try {

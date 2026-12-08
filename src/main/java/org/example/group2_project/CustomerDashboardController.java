@@ -1,6 +1,7 @@
 package org.example.group2_project;
 
 import common.VO;
+import DBPackage.FlightDao;
 import javafx.fxml.FXML;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -70,6 +71,7 @@ public class CustomerDashboardController {
     private final ObservableList<VO.Flight> bookedFlights = FXCollections.observableArrayList();
 
     private VO.Customer currentCustomer;
+    private final FlightDao flightDao = new FlightDao();
 
     @FXML
     public void initialize() {
@@ -90,7 +92,7 @@ public class CustomerDashboardController {
         availableFlightsTable.getSelectionModel().selectedItemProperty()
                 .addListener((obs, oldVal, newVal) -> updateSelectedFlightSummary(newVal));
 
-        filteredFlights.setAll(flightDatabase);
+        loadFlightDatabase();
         refreshBookedCount();
         setInfoStatus("Ready. Search flights or manage your current bookings.");
     }
@@ -228,6 +230,15 @@ public class CustomerDashboardController {
         availArrivalCol.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().getArriveTime().toLocalDateTime().format(DATE_TIME_FMT)));
         availSeatsCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSeatsSummary()));
+    }
+
+    private void loadFlightDatabase() {
+        try {
+            flightDatabase.setAll(flightDao.getAllFlights());
+            filteredFlights.setAll(flightDatabase);
+        } catch (Exception e) {
+            setInfoStatus("Could not load flights: " + e.getMessage());
+        }
     }
 
     private void configureBookedTable() {

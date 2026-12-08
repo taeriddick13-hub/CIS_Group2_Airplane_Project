@@ -21,7 +21,7 @@
 <BorderPane prefHeight="720.0" prefWidth="1180.0"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.airline.controller.CustomerDashboardController">
+            fx:controller="org.example.group2_project.CustomerDashboardController">
 
     <!-- Top Navigation & Customer Session Bar -->
     <top>
