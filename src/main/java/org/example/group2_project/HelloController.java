@@ -1,6 +1,8 @@
 package org.example.group2_project;
 
-import common.VO;
+import bizlogic.Facade;
+import VO.Customer;
+import VO.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -33,8 +35,18 @@ public class HelloController {
 
         Stage stage = (Stage) welcomeText.getScene().getWindow();
         try {
-            VO.User user = facade.login(username.getText().trim(), password.getText());
-            if (user.canManageFlights()) {
+            boolean loginSucceeded = facade.login(username.getText().trim(), password.getText());
+            if (!loginSucceeded) {
+                welcomeText.setText("Invalid username or password");
+                return;
+            }
+
+            User user = facade.getCurrentUser();
+            if (user == null) {
+                welcomeText.setText("Unable to load the signed-in account.");
+                return;
+            }
+            if (facade.isAdmin()) {
                 FXMLLoader loader = new FXMLLoader(HelloController.class.getResource("admin-view.fxml"));
                 stage.setTitle("Admin Dashboard");
                 stage.setScene(new Scene(loader.load()));
@@ -44,7 +56,7 @@ public class HelloController {
                 CustomerDashboardController controller = loader.getController();
                 stage.setTitle("Customer Dashboard");
                 stage.setScene(scene);
-                controller.setCustomer((VO.Customer) user);
+                controller.setCustomer((Customer) user);
             }
         } catch (Exception e) {
             welcomeText.setText(e.getMessage());

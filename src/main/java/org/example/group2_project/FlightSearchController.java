@@ -1,7 +1,5 @@
 package org.example.group2_project;
 
-import DBPackage.FlightDao;
-import common.VO;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -10,11 +8,12 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import VO.Flight;
+import bizlogic.Facade;
 
 import java.io.IOException;
-import java.sql.Date;
-import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.List;
 
 public class FlightSearchController {
@@ -24,27 +23,31 @@ public class FlightSearchController {
     @FXML private TextField tfToCity;
     @FXML private DatePicker dpDepartDate;
 
-    @FXML private TableView<VO.Flight> searchTable;
-    @FXML private TableColumn<VO.Flight, String> colFlightNum;
-    @FXML private TableColumn<VO.Flight, String> colOrigin;
-    @FXML private TableColumn<VO.Flight, String> colDestination;
-    @FXML private TableColumn<VO.Flight, Timestamp> colDepart;
-    @FXML private TableColumn<VO.Flight, Timestamp> colArrive;
-    @FXML private TableColumn<VO.Flight, Double> colPrice;
-    @FXML private TableColumn<VO.Flight, Integer> colSeatsAvailable;
+    @FXML private TableView<Flight> searchTable;
+    @FXML private TableColumn<Flight, String> colFlightNum;
+    @FXML private TableColumn<Flight, String> colOrigin;
+    @FXML private TableColumn<Flight, String> colDestination;
+    @FXML private TableColumn<Flight, Timestamp> colDepart;
+    @FXML private TableColumn<Flight, Timestamp> colArrive;
+    @FXML private TableColumn<Flight, Double> colPrice;
+    @FXML private TableColumn<Flight, Integer> colSeatsAvailable;
 
     // 2. Set up the DAO and the list for the table
-    private final FlightDao flightDao = new FlightDao();
-    private final ObservableList<VO.Flight> searchResults = FXCollections.observableArrayList();
+    private final Facade facade = new Facade();
+    private final ObservableList<Flight> searchResults = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
         // Bind the normal columns to the Flight object's getters
         colFlightNum.setCellValueFactory(new PropertyValueFactory<>("flightNumber"));
-        colOrigin.setCellValueFactory(new PropertyValueFactory<>("originalCity"));
-        colDestination.setCellValueFactory(new PropertyValueFactory<>("destinationCity"));
-        colDepart.setCellValueFactory(new PropertyValueFactory<>("departTime"));
-        colArrive.setCellValueFactory(new PropertyValueFactory<>("arriveTime"));
+        colOrigin.setCellValueFactory(new PropertyValueFactory<>("fromCity"));
+        colDestination.setCellValueFactory(new PropertyValueFactory<>("toCity"));
+        colDepart.setCellValueFactory(cellData ->
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        Timestamp.valueOf(cellData.getValue().getDepartureTime())));
+        colArrive.setCellValueFactory(cellData ->
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        Timestamp.valueOf(cellData.getValue().getArrivalTime())));
         colPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
 
         // ---------------------------------------------------------
@@ -52,7 +55,8 @@ public class FlightSearchController {
         // ---------------------------------------------------------
         // First, tell the column to use the getSeatsAvailable() method from Flight.java
         colSeatsAvailable.setCellValueFactory(cellData ->
-                new javafx.beans.property.SimpleIntegerProperty(cellData.getValue().getSeatsAvailable()).asObject()
+                new javafx.beans.property.SimpleIntegerProperty(
+                        cellData.getValue().getTotalSeats() - cellData.getValue().getBookedSeats()).asObject()
         );
 
         // Next, change the text color based on how many seats are left
@@ -85,19 +89,17 @@ public class FlightSearchController {
             return;
         }
 
-        // Convert the JavaFX DatePicker date to a SQL Date for the database
-        Date sqlDate = Date.valueOf(dpDepartDate.getValue());
+        LocalDate departureDate = dpDepartDate.getValue();
 
         try {
-            // Call your DAO!
-            List<VO.Flight> results = flightDao.searchFlights(from, to, sqlDate);
+            List<Flight> results = facade.searchFlights(from, to, departureDate);
             searchResults.setAll(results);
             searchTable.setItems(searchResults);
 
             if (results.isEmpty()) {
                 showAlert("No Results", "No flights found matching your criteria.");
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             showAlert("Database Error", "Could not search flights: " + e.getMessage());
         }
     }

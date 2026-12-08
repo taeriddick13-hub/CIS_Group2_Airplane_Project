@@ -11,6 +11,7 @@ module org.example.group2_project {
     opens org.example.group2_project to javafx.fxml;
     exports org.example.group2_project;
     exports common;
-    exports DBPackage;
     exports bizlogic;
+    exports DAOPackage;
+    exports VO;
 }

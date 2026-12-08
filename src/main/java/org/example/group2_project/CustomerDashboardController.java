@@ -1,10 +1,12 @@
 package org.example.group2_project;
 
-import common.VO;
-import DBPackage.FlightDao;
+import VO.Booking;
+import VO.Customer;
+import VO.Flight;
+import bizlogic.Bizlogic;
+import bizlogic.Facade;
 import javafx.fxml.FXML;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -42,36 +44,36 @@ public class CustomerDashboardController {
     @FXML private Button searchFlightsButton;
 
     // Available flights table & booking action (7.1, 7.2, 7.6)
-    @FXML private TableView<VO.Flight> availableFlightsTable;
-    @FXML private TableColumn<VO.Flight, String> availFlightIdCol;
-    @FXML private TableColumn<VO.Flight, String> availFromCol;
-    @FXML private TableColumn<VO.Flight, String> availToCol;
-    @FXML private TableColumn<VO.Flight, String> availDepartureCol;
-    @FXML private TableColumn<VO.Flight, String> availArrivalCol;
-    @FXML private TableColumn<VO.Flight, String> availSeatsCol;
+    @FXML private TableView<Flight> availableFlightsTable;
+    @FXML private TableColumn<Flight, String> availFlightIdCol;
+    @FXML private TableColumn<Flight, String> availFromCol;
+    @FXML private TableColumn<Flight, String> availToCol;
+    @FXML private TableColumn<Flight, String> availDepartureCol;
+    @FXML private TableColumn<Flight, String> availArrivalCol;
+    @FXML private TableColumn<Flight, String> availSeatsCol;
     @FXML private Label selectedFlightSummaryLabel;
     @FXML private Button bookFlightButton;
 
     // Booked flights table & delete action (7.3, 7.4, 7.5)
     @FXML private Label bookedCountLabel;
-    @FXML private TableView<VO.Flight> bookedFlightsTable;
-    @FXML private TableColumn<VO.Flight, String> bookedFlightIdCol;
-    @FXML private TableColumn<VO.Flight, String> bookedFromCol;
-    @FXML private TableColumn<VO.Flight, String> bookedToCol;
-    @FXML private TableColumn<VO.Flight, String> bookedDepartureCol;
-    @FXML private TableColumn<VO.Flight, String> bookedArrivalCol;
+    @FXML private TableView<Flight> bookedFlightsTable;
+    @FXML private TableColumn<Flight, String> bookedFlightIdCol;
+    @FXML private TableColumn<Flight, String> bookedFromCol;
+    @FXML private TableColumn<Flight, String> bookedToCol;
+    @FXML private TableColumn<Flight, String> bookedDepartureCol;
+    @FXML private TableColumn<Flight, String> bookedArrivalCol;
     @FXML private Button deleteBookingButton;
 
     // Status banner (7.4, 7.5, 7.6)
     @FXML private HBox statusBanner;
     @FXML private Label statusLabel;
 
-    private final ObservableList<VO.Flight> flightDatabase = FXCollections.observableArrayList();
-    private final ObservableList<VO.Flight> filteredFlights = FXCollections.observableArrayList();
-    private final ObservableList<VO.Flight> bookedFlights = FXCollections.observableArrayList();
+    private final ObservableList<Flight> flightDatabase = FXCollections.observableArrayList();
+    private final ObservableList<Flight> filteredFlights = FXCollections.observableArrayList();
+    private final ObservableList<Flight> bookedFlights = FXCollections.observableArrayList();
 
-    private VO.Customer currentCustomer;
-    private final FlightDao flightDao = new FlightDao();
+    private Customer currentCustomer;
+    private final Facade facade = new Facade();
 
     @FXML
     public void initialize() {
@@ -97,11 +99,11 @@ public class CustomerDashboardController {
         setInfoStatus("Ready. Search flights or manage your current bookings.");
     }
 
-    public void setCustomer(VO.Customer customer) {
+    public void setCustomer(Customer customer) {
         this.currentCustomer = customer;
         if (customer != null && customer.getFirstName() != null && !customer.getFirstName().isEmpty()) {
             customerNameLabel.setText("Welcome, " + customer.getFirstName());
-            bookedFlights.setAll(customer.getBookedFlights());
+            refreshBookedFlights();
         } else {
             customerNameLabel.setText("Welcome, Customer");
             bookedFlights.clear();
@@ -118,12 +120,12 @@ public class CustomerDashboardController {
         LocalDate selectedDate = departureDatePicker.getValue();
         String timeWindow = timeFilterComboBox.getValue();
 
-        List<VO.Flight> matches = flightDatabase.stream()
-                .filter(f -> fromQuery.isEmpty() || safeLower(f.getOriginalCity()).contains(fromQuery))
-                .filter(f -> toQuery.isEmpty() || safeLower(f.getDestinationCity()).contains(toQuery))
+        List<Flight> matches = flightDatabase.stream()
+                .filter(f -> fromQuery.isEmpty() || safeLower(f.getFromCity()).contains(fromQuery))
+                .filter(f -> toQuery.isEmpty() || safeLower(f.getToCity()).contains(toQuery))
                 .filter(f -> flightNoQuery.isEmpty() || safeLower(f.getFlightNumber()).contains(flightNoQuery))
-                .filter(f -> selectedDate == null || f.getDepartTime().toLocalDateTime().toLocalDate().equals(selectedDate))
-                .filter(f -> matchesTimeWindow(f.getDepartTime().toLocalDateTime().toLocalTime(), timeWindow))
+                .filter(f -> selectedDate == null || f.getDepartureTime().toLocalDate().equals(selectedDate))
+                .filter(f -> matchesTimeWindow(f.getDepartureTime().toLocalTime(), timeWindow))
                 .collect(Collectors.toList());
 
         filteredFlights.setAll(matches);
@@ -144,78 +146,48 @@ public class CustomerDashboardController {
     // 7.2, 7.4, 7.5, 7.6 Book Flight
     @FXML
     private void handleBookFlight() {
-        VO.Flight selected = availableFlightsTable.getSelectionModel().getSelectedItem();
+        Flight selected = availableFlightsTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
             showWarning("No Flight Selected", "Please select a flight from Available Flights first.");
             return;
         }
-
-        // 7.4 Duplicate flight check
-        boolean alreadyBooked = bookedFlights.stream()
-                .anyMatch(f -> f.getFlightNumber().equalsIgnoreCase(selected.getFlightNumber()));
-        if (alreadyBooked) {
-            showWarning("Duplicate Booking",
-                    "You have already booked flight " + selected.getFlightNumber() + ".");
+        Bizlogic.BookingResult result = facade.bookFlightById(selected.getFlightId());
+        if (!result.isSuccess()) {
+            showWarning("Booking Blocked", result.getMessage());
             return;
         }
 
-        // 7.5 Date/time conflict check
-        VO.Flight conflictingFlight = bookedFlights.stream()
-                .filter(selected::overlapsWith)
-                .findFirst()
-                .orElse(null);
-        if (conflictingFlight != null) {
-            showWarning("Schedule Conflict",
-                    "Flight " + selected.getFlightNumber() + " (" + formatRange(selected)
-                            + ") conflicts with booked flight " + conflictingFlight.getFlightNumber()
-                            + " (" + formatRange(conflictingFlight) + ").");
-            return;
-        }
-
-        // 7.6 Capacity check
-        if (selected.isFull()) {
-            showWarning("Flight Full",
-                    "Flight " + selected.getFlightNumber() + " is full ("
-                            + selected.getSeatsSummary() + " passengers).");
-            return;
-        }
-
-        selected.setCurrentPassengers(selected.getCurrentPassengers() + 1);
-        bookedFlights.add(selected);
-        if (currentCustomer != null && !currentCustomer.getBookedFlights().contains(selected)) {
-            currentCustomer.getBookedFlights().add(selected);
-        }
-
-        availableFlightsTable.refresh();
-        refreshBookedCount();
-        updateSelectedFlightSummary(selected);
-        setInfoStatus("Booked flight " + selected.getFlightNumber()
-                + " (" + selected.getOriginalCity() + " -> " + selected.getDestinationCity() + ").");
+        loadFlightDatabase();
+        refreshBookedFlights();
+        setInfoStatus(result.getMessage());
     }
 
     // 7.3 Delete / Cancel Flight
     @FXML
     private void handleDeleteBooking() {
-        VO.Flight selectedBooked = bookedFlightsTable.getSelectionModel().getSelectedItem();
+        Flight selectedBooked = bookedFlightsTable.getSelectionModel().getSelectedItem();
         if (selectedBooked == null) {
             showWarning("No Booking Selected", "Please select a booked flight to remove.");
             return;
         }
-
-        bookedFlights.remove(selectedBooked);
-        if (currentCustomer != null) {
-            currentCustomer.getBookedFlights().remove(selectedBooked);
+        int bookingId = findBookingId(selectedBooked);
+        if (bookingId == 0) {
+            showWarning("No Booking Found", "Could not find the selected reservation.");
+            return;
+        }
+        if (!facade.cancelBooking(bookingId)) {
+            showWarning("Cancellation Failed", "Could not remove the selected reservation.");
+            return;
         }
 
-        selectedBooked.setCurrentPassengers(Math.max(0, selectedBooked.getCurrentPassengers() - 1));
-        availableFlightsTable.refresh();
-        refreshBookedCount();
-        updateSelectedFlightSummary(availableFlightsTable.getSelectionModel().getSelectedItem());
+        loadFlightDatabase();
+        refreshBookedFlights();
         setInfoStatus("Removed flight " + selectedBooked.getFlightNumber() + " from your account.");
     }
 
     @FXML
     private void handleLogout() {
+        facade.logout();
         currentCustomer = null;
         bookedFlights.clear();
         setInfoStatus("Logged out.");
@@ -223,32 +195,29 @@ public class CustomerDashboardController {
 
     private void configureAvailableTable() {
         availFlightIdCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFlightNumber()));
-        availFromCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getOriginalCity()));
-        availToCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDestinationCity()));
+        availFromCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFromCity()));
+        availToCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getToCity()));
         availDepartureCol.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getDepartTime().toLocalDateTime().format(DATE_TIME_FMT)));
+                new SimpleStringProperty(c.getValue().getDepartureTime().format(DATE_TIME_FMT)));
         availArrivalCol.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getArriveTime().toLocalDateTime().format(DATE_TIME_FMT)));
-        availSeatsCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSeatsSummary()));
+                new SimpleStringProperty(c.getValue().getArrivalTime().format(DATE_TIME_FMT)));
+        availSeatsCol.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getBookedSeats() + " / " + c.getValue().getTotalSeats()));
     }
 
     private void loadFlightDatabase() {
-        try {
-            flightDatabase.setAll(flightDao.getAllFlights());
-            filteredFlights.setAll(flightDatabase);
-        } catch (Exception e) {
-            setInfoStatus("Could not load flights: " + e.getMessage());
-        }
+        flightDatabase.setAll(facade.getAllFlights());
+        filteredFlights.setAll(flightDatabase);
     }
 
     private void configureBookedTable() {
         bookedFlightIdCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFlightNumber()));
-        bookedFromCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getOriginalCity()));
-        bookedToCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDestinationCity()));
+        bookedFromCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFromCity()));
+        bookedToCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getToCity()));
         bookedDepartureCol.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getDepartTime().toLocalDateTime().format(DATE_TIME_FMT)));
+                new SimpleStringProperty(c.getValue().getDepartureTime().format(DATE_TIME_FMT)));
         bookedArrivalCol.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getArriveTime().toLocalDateTime().format(DATE_TIME_FMT)));
+                new SimpleStringProperty(c.getValue().getArrivalTime().format(DATE_TIME_FMT)));
     }
 
     private boolean matchesTimeWindow(LocalTime time, String window) {
@@ -261,16 +230,16 @@ public class CustomerDashboardController {
         return true;
     }
 
-    private void updateSelectedFlightSummary(VO.Flight flight) {
+    private void updateSelectedFlightSummary(Flight flight) {
         if (flight == null) {
             selectedFlightSummaryLabel.setText("Select a flight to book");
             bookFlightButton.setDisable(false);
             return;
         }
         selectedFlightSummaryLabel.setText(
-                flight.getFlightNumber() + " | " + flight.getOriginalCity() + " -> " + flight.getDestinationCity()
-                        + " | Seats: " + flight.getSeatsSummary());
-        bookFlightButton.setDisable(flight.isFull());
+                flight.getFlightNumber() + " | " + flight.getFromCity() + " -> " + flight.getToCity()
+                        + " | Seats: " + flight.getBookedSeats() + " / " + flight.getTotalSeats());
+        bookFlightButton.setDisable(!flight.hasAvailableSeats());
     }
 
     private void refreshBookedCount() {
@@ -296,9 +265,26 @@ public class CustomerDashboardController {
         statusLabel.setText(message);
     }
 
-    private String formatRange(VO.Flight f) {
-        return f.getDepartTime().toLocalDateTime().format(DATE_TIME_FMT)
-                + " - " + f.getArriveTime().toLocalDateTime().format(DATE_TIME_FMT);
+    private String formatRange(Flight flight) {
+        return flight.getDepartureTime().format(DATE_TIME_FMT)
+                + " - " + flight.getArrivalTime().format(DATE_TIME_FMT);
+    }
+
+    private void refreshBookedFlights() {
+        List<Flight> reservations = facade.getMyBookings().stream()
+                .map(Booking::getFlight)
+                .toList();
+        bookedFlights.setAll(reservations);
+        refreshBookedCount();
+    }
+
+    private int findBookingId(Flight selectedFlight) {
+        for (Booking booking : facade.getMyBookings()) {
+            if (booking.getFlight().getFlightId() == selectedFlight.getFlightId()) {
+                return booking.getBookingId();
+            }
+        }
+        return 0;
     }
 
     private String safeLower(String s) {

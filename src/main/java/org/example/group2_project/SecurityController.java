@@ -1,7 +1,7 @@
 package org.example.group2_project;
 
-import common.Action;
-import common.VO;
+import VO.Customer;
+import bizlogic.Facade;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -10,20 +10,17 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.util.logging.Logger;
-
 public class SecurityController {
-    private static final Logger LOGGER = Logger.getLogger(SignInController.class.getName());
-
     @FXML
     private TextField securityAnswer;
 
     @FXML
     private Label status;
 
-    private VO registrationData;
+    private Customer registrationData;
+    private final Facade facade = new Facade();
 
-    void setRegistrationData(VO registrationData) {
+    void setRegistrationData(Customer registrationData) {
         this.registrationData = registrationData;
     }
 
@@ -41,10 +38,25 @@ public class SecurityController {
 
         registrationData.setSecurityQuestion("What was the name of your favorite teacher?");
         registrationData.setSecurityAnswer(answer);
-        registrationData.setAction(Action.REGISTER);
         try {
-            new Facade().register(registrationData);
-            status.setText("Account created successfully.");
+            boolean created = facade.registerCustomer(
+                    registrationData.getFirstName(),
+                    registrationData.getLastName(),
+                    registrationData.getAddress(),
+                    registrationData.getZip(),
+                    registrationData.getState(),
+                    registrationData.getUsername(),
+                    registrationData.getPassword(),
+                    registrationData.getEmail(),
+                    registrationData.getSsn(),
+                    "What was the name of your favorite teacher?",
+                    answer
+            );
+            if (created) {
+                status.setText("Account created successfully.");
+            } else {
+                status.setText("Could not create account. The username may already exist.");
+            }
         } catch (Exception e) {
             status.setText("Could not create account: " + e.getMessage());
         }
