@@ -91,7 +91,6 @@ public class VO {
         private String username;
         private String password;
         private String email;
-        private String ssn;
         private String securityQuestion;
         private String securityAnswer;
         private final List<Flight> bookedFlights = new ArrayList<>();
@@ -100,7 +99,7 @@ public class VO {
 
         public User(int user_Id, String first_name, String last_name, String address,
                     String zip, String state, String username, String password,
-                    String email, String ssn, String securityQuestion, String securityAnswer) {
+                    String email, String securityQuestion, String securityAnswer) {
             this.user_Id = user_Id;
             this.first_name = first_name;
             this.last_name = last_name;
@@ -110,7 +109,6 @@ public class VO {
             this.username = username;
             this.password = password;
             this.email = email;
-            this.ssn = ssn;
             this.securityQuestion = securityQuestion;
             this.securityAnswer = securityAnswer;
 
@@ -149,9 +147,6 @@ public class VO {
         public String getEmail() { return email; }
         public void setEmail(String email) { this.email = email; }
 
-        public String getSsn() { return ssn; }
-        public void setSsn(String ssn) { this.ssn = ssn; }
-
         public String getSecurityQuestion() { return securityQuestion; }
         public void setSecurityQuestion(String securityQuestion) { this.securityQuestion = securityQuestion; }
 
@@ -166,9 +161,9 @@ public class VO {
 
         public Customer(int user_Id, String first_name, String last_name, String address,
                         String zip, String state, String username, String password,
-                        String email, String ssn, String securityQuestion, String securityAnswer) {
+                        String email, String securityQuestion, String securityAnswer) {
             super(user_Id, first_name, last_name, address, zip, state,
-                    username, password, email, ssn, securityQuestion, securityAnswer);
+                    username, password, email, securityQuestion, securityAnswer);
         }
 
         @Override
@@ -188,9 +183,9 @@ public class VO {
 
         public Admin(int user_Id, String first_name, String last_name, String address,
                      String zip, String state, String username, String password,
-                     String email, String ssn, String securityQuestion, String securityAnswer) {
+                     String email, String securityQuestion, String securityAnswer) {
             super(user_Id, first_name, last_name, address, zip, state,
-                    username, password, email, ssn, securityQuestion, securityAnswer);
+                    username, password, email, securityQuestion, securityAnswer);
         }
 
         @Override

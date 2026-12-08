@@ -15,18 +15,14 @@ import javax.crypto.spec.PBEKeySpec;
 public class DBUtil {
     public static final String DB_URL =
             System.getenv().getOrDefault("DB_URL",
-                    "jdbc:mysql://localhost:3306/airline"
-                            + "?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=UTC");
-    public static final String DB_USER =
-            System.getenv().getOrDefault("DB_USER", "");
-    public static final String DB_PASSWORD =
-            System.getenv().getOrDefault("DB_PASSWORD", "");
+                    "jdbc:mysql://cis3270db.mysql.database.azure.com:3306/group2"
+                            + "?sslMode=REQUIRED&allowPublicKeyRetrieval=true&serverTimezone=UTC");
 
     public static Connection getConnection() throws SQLException {
-        if (DB_USER.isBlank() || DB_PASSWORD.isBlank()) {
-            throw new SQLException("Database credentials are not configured. Set DB_URL, DB_USER, and DB_PASSWORD.");
-        }
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        return DriverManager.getConnection(
+                DB_URL,
+                AzureVault.getSecret("db-user"),
+                AzureVault.getSecret("db-password"));
     }
 
     public VO.User login(VO vo) throws SQLException {
@@ -51,16 +47,15 @@ public class DBUtil {
                 String zip = rs.getString("zip");
                 String state = rs.getString("state");
                 String email = rs.getString("email");
-                String ssn = rs.getString("ssn");
                 String question = rs.getString("security_question");
                 String answer = rs.getString("security_answer");
 
                 if ("ADMIN".equalsIgnoreCase(role)) {
                     return outer.new Admin(id, firstName, lastName, address, zip, state,
-                            vo.getUsername(), vo.getPassword(), email, ssn, question, answer);
+                            vo.getUsername(), null, email, question, answer);
                 }
                 return outer.new Customer(id, firstName, lastName, address, zip, state,
-                        vo.getUsername(), vo.getPassword(), email, ssn, question, answer);
+                        vo.getUsername(), null, email, question, answer);
             }
         }
     }
@@ -77,7 +72,7 @@ public class DBUtil {
     }
 
     public VO.Customer recoverCustomer(String username, String answer) throws SQLException {
-        String sql = "SELECT user_id, first_name, last_name, address, zip, state, email, ssn, "
+        String sql = "SELECT user_id, first_name, last_name, address, zip, state, email, "
                 + "security_question, security_answer, role FROM users WHERE username = ?";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -100,7 +95,6 @@ public class DBUtil {
                         username,
                         null,
                         rs.getString("email"),
-                        rs.getString("ssn"),
                         rs.getString("security_question"),
                         rs.getString("security_answer"));
             }
@@ -130,6 +124,44 @@ public class DBUtil {
             stmt.setString(9, vo.getSecurityQuestion());
             stmt.setString(10, vo.getSecurityAnswer());
             stmt.executeUpdate();
+        }
+    }
+
+    public int migratePlaintextSsns() throws SQLException {
+        try (Connection conn = getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                java.util.List<Integer> userIds = new java.util.ArrayList<>();
+                java.util.List<String> ssns = new java.util.ArrayList<>();
+                try (PreparedStatement select = conn.prepareStatement(
+                        "SELECT user_id, ssn FROM users WHERE ssn IS NOT NULL AND ssn <> ''");
+                     ResultSet rs = select.executeQuery()) {
+                    while (rs.next()) {
+                        String value = rs.getString("ssn");
+                        if (!value.startsWith("kv1|")) {
+                            userIds.add(rs.getInt("user_id"));
+                            ssns.add(value);
+                        }
+                    }
+                }
+
+                try (PreparedStatement update = conn.prepareStatement(
+                        "UPDATE users SET ssn = ? WHERE user_id = ?")) {
+                    for (int i = 0; i < userIds.size(); i++) {
+                        update.setString(1, AzureVault.encryptSsn(ssns.get(i)));
+                        update.setInt(2, userIds.get(i));
+                        update.addBatch();
+                    }
+                    update.executeBatch();
+                }
+                conn.commit();
+                return userIds.size();
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
         }
     }
 
