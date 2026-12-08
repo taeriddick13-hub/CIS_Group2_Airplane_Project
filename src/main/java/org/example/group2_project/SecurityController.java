@@ -42,7 +42,12 @@ public class SecurityController {
         registrationData.setSecurityQuestion("What was the name of your favorite teacher?");
         registrationData.setSecurityAnswer(answer);
         registrationData.setAction(Action.REGISTER);
-        status.setText("Your registration details are complete, but account saving is not connected yet.");
+        try {
+            new Facade().register(registrationData);
+            status.setText("Account created successfully.");
+        } catch (Exception e) {
+            status.setText("Could not create account: " + e.getMessage());
+        }
     }
 
     @FXML
