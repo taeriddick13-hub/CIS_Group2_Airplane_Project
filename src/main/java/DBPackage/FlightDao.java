@@ -1,8 +1,8 @@
 package DBPackage;
 
 import common.Flight;
-import common.FlightFullyBookedException;
-import common.FlightNotFoundException;
+import common.CustomExceptions.FlightFullyBookedException;
+import common.CustomExceptions.FlightNotFoundException;
 
 import java.sql.*;
 import java.util.ArrayList;

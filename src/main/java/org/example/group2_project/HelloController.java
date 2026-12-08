@@ -26,18 +26,17 @@ public class HelloController {
 
 
     @FXML
-    protected void onLoginClick() {
+    protected void onLoginClick() throws IOException {
         if (username.getText().isEmpty() || password.getText().isEmpty()) {
             welcomeText.setText("Enter your username and password");
             return;
         }
 
-        VO vo = new VO();
-        vo.setUsername(username.getText());
-        vo.setPassword(password.getText());
-        vo.setAction(Action.LOGIN);
-        facade.process(vo);
-        welcomeText.setText("Welcome to JavaFX Application!");
+        FXMLLoader loader = new FXMLLoader(HelloController.class.getResource("customer-view.fxml"));
+        Stage stage = (Stage) welcomeText.getScene().getWindow();
+        Scene scene = new Scene(loader.load());
+        stage.setTitle("Login");
+        stage.setScene(scene);
     }
 
     @FXML
