@@ -9,10 +9,10 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DatabaseConnection {
-    // Set AZURE_KEY_VAULT_URL = https://cis-key-vault.vault.azure.net/ in your environment
     private static final String VAULT_URL_ENV = "AZURE_KEY_VAULT_URL";
+    private static final String DEFAULT_VAULT_URL = "https://cis-key-vault.vault.azure.net/";
     private static final String SECRET_DB_URL = "db-url";
-    private static final String SECRET_DB_USER = "db-username";
+    private static final String SECRET_DB_USER = "db-user";
     private static final String SECRET_DB_PASSWORD = "db-password";
 
     private static volatile DbConfig cachedConfig;
@@ -41,10 +41,10 @@ public class DatabaseConnection {
                 return cachedConfig;
             }
 
-            String vaultUrl = System.getenv(VAULT_URL_ENV);
-            if (vaultUrl == null || vaultUrl.trim().isEmpty()) {
-                throw new SQLException("Missing environment variable: " + VAULT_URL_ENV);
-            }
+            String configuredVaultUrl = System.getenv(VAULT_URL_ENV);
+            String vaultUrl = configuredVaultUrl == null || configuredVaultUrl.trim().isEmpty()
+                    ? DEFAULT_VAULT_URL
+                    : configuredVaultUrl.trim();
 
             try {
                 // DefaultAzureCredential uses Azure CLI / VS Code login locally and
