@@ -18,7 +18,7 @@ import java.util.List;
 
 public class FlightSearchController {
 
-    // 1. Connect the FXML elements
+    // Connect the FXML elements
     @FXML private TextField tfFromCity;
     @FXML private TextField tfToCity;
     @FXML private DatePicker dpDepartDate;
@@ -32,7 +32,7 @@ public class FlightSearchController {
     @FXML private TableColumn<Flight, Double> colPrice;
     @FXML private TableColumn<Flight, Integer> colSeatsAvailable;
 
-    // 2. Set up the DAO and the list for the table
+    // Set up the DAO and the list for the table
     private final Facade facade = new Facade();
     private final ObservableList<Flight> searchResults = FXCollections.observableArrayList();
 
@@ -50,9 +50,7 @@ public class FlightSearchController {
                         Timestamp.valueOf(cellData.getValue().getArrivalTime())));
         colPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
 
-        // ---------------------------------------------------------
-        // REQ 8.6: Custom Cell Factory for Seat Availability
-        // ---------------------------------------------------------
+
         // First, tell the column to use the getSeatsAvailable() method from Flight.java
         colSeatsAvailable.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleIntegerProperty(
