@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+// for managing database connections and retrieving credentials from Azure Key Vault
 public class DatabaseConnection {
     private static final String VAULT_URL_ENV = "AZURE_KEY_VAULT_URL";
     private static final String DEFAULT_VAULT_URL = "https://cis-key-vault.vault.azure.net/";

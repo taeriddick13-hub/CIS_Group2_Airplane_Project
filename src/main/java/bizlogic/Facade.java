@@ -13,10 +13,8 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Facade simplifying authentication, flight search, reservations, and admin
- * flight operations for JavaFX controllers.
- */
+// for providing a unified interface to the business logic layer,
+// coordinating authentication, flight search, and booking operations
 public class Facade {
     private final Bizlogic.AuthService authService;
     private final Bizlogic.FlightService flightService;
@@ -33,7 +31,7 @@ public class Facade {
         this.reservationService = new Bizlogic.ReservationService(bookingDao, flightDao);
     }
 
-    // --- Authentication, Registration & Recovery ---
+    // Authentication, Registration & Recovery
 
     public boolean registerCustomer(String firstName, String lastName, String address,
                                     String zip, String state, String username,
@@ -83,7 +81,7 @@ public class Facade {
         return authService.recoverPassword(username, securityAnswer);
     }
 
-    // --- Flight Search & Reservations ---
+    // Flight Search & Reservations
 
     public List<Flight> searchFlights(String fromCity, String toCity, LocalDate departureDate) {
         return flightService.searchFlights(fromCity, toCity, departureDate);
@@ -115,7 +113,7 @@ public class Facade {
         return reservationService.getUserBookings(currentUser);
     }
 
-    // --- Admin Flight Management ---
+    // Admin Flight Management
 
     public boolean addFlight(String flightNumber, String fromCity, String toCity,
                              LocalDateTime departureTime, LocalDateTime arrivalTime,

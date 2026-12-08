@@ -12,9 +12,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Concrete JDBC Data Access Object for searching and managing flights.
- */
+// For searching, adding, updating, and deleting flights in the database
 public class FlightDao {
 
     // Searches flights using optional origin city, destination city, and departure date filters

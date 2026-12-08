@@ -1,5 +1,7 @@
 package VO;
 
+// User is an abstract class bc it serves as a shared blueprint for other classes
+// to inherit from using the extends keyword
 public abstract class User {
 
     private int userId;

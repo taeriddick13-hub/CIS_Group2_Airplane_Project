@@ -2,7 +2,6 @@ package VO;
 
 import java.time.LocalDateTime;
 
-
 public class Booking {
     private int bookingId;
     private int userId;

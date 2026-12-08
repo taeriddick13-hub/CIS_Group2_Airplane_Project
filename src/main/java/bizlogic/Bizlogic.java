@@ -13,16 +13,12 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Business logic layer containing the Reservable interface and service classes
- * for reservations, authentication/password recovery, and flight management.
- */
+// contains the Reservable interface and service classes
+// for reservations, authentication/password recovery, and flight management
 public class Bizlogic {
 
-    /**
-     * Result object returned by booking operations so the UI can display
-     * specific feedback (success, duplicate, conflict, or full flight).
-     */
+    // The BookingResult class encapsulates the outcome of a booking operation,
+    // including whether it was successful and an accompanying message for user feedback
     public static class BookingResult {
         private final boolean success;
         private final String message;
@@ -41,19 +37,17 @@ public class Bizlogic {
         }
     }
 
-    /**
-     * Interface defining flight reservation operations for logged-in users.
-     */
+    // Interface defining flight reservation operations for logged-in users
+    // Interface is a class that is blueprint or contract that defines what
+    // a class must do, without dictating how it does it
     public interface Reservable {
         BookingResult bookFlight(User user, Flight flight);
         boolean cancelBooking(User user, int bookingId);
         List<Booking> getUserBookings(User user);
     }
 
-    /**
-     * Enforces seat capacity, duplicate-flight prevention, schedule conflict
-     * detection, and booking cancellations.
-     */
+    // Enforces seat capacity, duplicate-flight prevention, schedule conflict
+    // detection, and booking cancellations.
     public static class ReservationService implements Reservable {
         private final BookingDao bookingDao;
         private final FlightDao flightDao;
@@ -179,10 +173,8 @@ public class Bizlogic {
         }
     }
 
-    /**
-     * Handles user registration, login authentication, loading saved reservations,
-     * and password recovery via security question.
-     */
+    // Handles user registration, login authentication, loading saved reservations,
+    // and password recovery via security question
     public static class AuthService {
         private final UserDao userDao;
         private final BookingDao bookingDao;
@@ -261,10 +253,8 @@ public class Bizlogic {
         }
     }
 
-    /**
-     * Handles flight queries for all users and flight add/update/delete actions
-     * restricted to Admin accounts.
-     */
+    // Handles flight queries for all users and flight add/update/delete actions
+    // restricted to Admin accounts
     public static class FlightService {
         private final FlightDao flightDao;
 

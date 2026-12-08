@@ -13,9 +13,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * JDBC Data Access Object for creating, cancelling, and loading flight bookings.
- */
+// for creating, deleting, and retrieving bookings for a user in the database
 public class BookingDao {
 
     // Creates a booking and increments booked_seats atomically inside a transaction

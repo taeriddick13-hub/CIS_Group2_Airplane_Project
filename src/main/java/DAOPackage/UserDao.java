@@ -10,7 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-
+// for registering, logging in, and recovering passwords for users
 public class UserDao {
 
     // Registers a Customer or Admin account and populates the generated userId
