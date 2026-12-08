@@ -122,7 +122,7 @@ public class UserDao {
     // Converts a database row into an Admin or Customer object
     private User mapRowToUser(ResultSet rs) throws SQLException {
         String role = rs.getString("role");
-        int userId = rs.getInt("user_id");
+        int userId = rs.getInt("my_row_id");
         String firstName = rs.getString("first_name");
         String lastName = rs.getString("last_name");
         String address = rs.getString("address");
