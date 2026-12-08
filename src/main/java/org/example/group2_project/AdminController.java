@@ -2,7 +2,7 @@ package org.example.group2_project;
 
 import DBPackage.FlightDao;
 import common.CustomExceptions;
-import common.Flight;
+import common.VO;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -16,16 +16,16 @@ import java.util.List;
 public class AdminController {
 
     // 1. Declare the UI elements using the fx:id from your FXML
-    @FXML private TableView<Flight> flightTable;
-    @FXML private TableColumn<Flight, Integer> colFlightId;
-    @FXML private TableColumn<Flight, String> colFlightNumber;
-    @FXML private TableColumn<Flight, String> colOrigin;
-    @FXML private TableColumn<Flight, String> colDestination;
-    @FXML private TableColumn<Flight, Timestamp> colDepartTime;
-    @FXML private TableColumn<Flight, Timestamp> colArriveTime;
-    @FXML private TableColumn<Flight, Integer> colMaxCapacity;
-    @FXML private TableColumn<Flight, Integer> colCurrentPassengers;
-    @FXML private TableColumn<Flight, Double> colPrice;
+    @FXML private TableView<VO.Flight> flightTable;
+    @FXML private TableColumn<VO.Flight, Integer> colFlightId;
+    @FXML private TableColumn<VO.Flight, String> colFlightNumber;
+    @FXML private TableColumn<VO.Flight, String> colOrigin;
+    @FXML private TableColumn<VO.Flight, String> colDestination;
+    @FXML private TableColumn<VO.Flight, Timestamp> colDepartTime;
+    @FXML private TableColumn<VO.Flight, Timestamp> colArriveTime;
+    @FXML private TableColumn<VO.Flight, Integer> colMaxCapacity;
+    @FXML private TableColumn<VO.Flight, Integer> colCurrentPassengers;
+    @FXML private TableColumn<VO.Flight, Double> colPrice;
 
     @FXML private TextField tfFlightId;
     @FXML private TextField tfFlightNumber;
@@ -41,7 +41,7 @@ public class AdminController {
 
     // 2. Create the DAO and the list that feeds the table
     private final FlightDao flightDao = new FlightDao();
-    private final ObservableList<Flight> flightList = FXCollections.observableArrayList();
+    private final ObservableList<VO.Flight> flightList = FXCollections.observableArrayList();
 
     // 3. The initialize() method runs automatically when the screen loads
     @FXML
@@ -76,7 +76,7 @@ public class AdminController {
     @FXML
     private void onAddClick() {
         try {
-            Flight newFlight = getFlightFromForm(false);
+            VO.Flight newFlight = getFlightFromForm(false);
             flightDao.addNewFlight(newFlight);
             loadFlightData(); // Refresh table
             clearForm();
@@ -102,7 +102,7 @@ public class AdminController {
     private void onUpdateClick() {
         try {
             int flightId = Integer.parseInt(tfFlightId.getText().trim());
-            Flight updatedFlight = getFlightFromForm(true);
+            VO.Flight updatedFlight = getFlightFromForm(true);
             flightDao.updateFlight(flightId, updatedFlight);
             loadFlightData(); // Refresh table
             clearForm();
@@ -144,16 +144,18 @@ public class AdminController {
 
     private void loadFlightData() {
         try {
-            List<Flight> flights = flightDao.getAllFlights();
+            List<VO.Flight> flights = flightDao.getAllFlights();
             flightList.setAll(flights);
             flightTable.setItems(flightList);
         } catch (SQLException e) {
-            showAlert("Database Error", "Could not load flights: " + e.getMessage());
+            // If the database teammate hasn't finished yet, this error will show.
+            System.out.println("Database not ready: " + e.getMessage());
+
         }
     }
 
     // Grabs text from the form and turns it into a Flight object
-    private Flight getFlightFromForm(boolean includeId) {
+    private VO.Flight getFlightFromForm(boolean includeId) {
         int id = includeId ? Integer.parseInt(tfFlightId.getText().trim()) : 0;
         String num = tfFlightNumber.getText().trim();
         String origin = tfOrigin.getText().trim();
@@ -167,27 +169,11 @@ public class AdminController {
         int currentPass = tfCurrentPassengers.getText().isEmpty() ? 0 : Integer.parseInt(tfCurrentPassengers.getText().trim());
         double price = Double.parseDouble(tfPrice.getText().trim());
 
-        if (num.isEmpty() || origin.isEmpty() || dest.isEmpty()) {
-            throw new IllegalArgumentException("Flight number and cities are required.");
-        }
-        if (maxCap <= 0) {
-            throw new IllegalArgumentException("Maximum capacity must be greater than zero.");
-        }
-        if (currentPass < 0 || currentPass > maxCap) {
-            throw new IllegalArgumentException("Current passengers must be between zero and maximum capacity.");
-        }
-        if (!arrive.after(depart)) {
-            throw new IllegalArgumentException("Arrival time must be after departure time.");
-        }
-        if (price < 0) {
-            throw new IllegalArgumentException("Price cannot be negative.");
-        }
-
-        return new Flight(id, num, origin, dest, depart, arrive, maxCap, currentPass, price);
+        return new VO.Flight(id, num, origin, dest, depart, arrive, maxCap, currentPass, price);
     }
 
     // Fills the text fields when a table row is clicked
-    private void populateFormFields(Flight flight) {
+    private void populateFormFields(VO.Flight flight) {
         tfFlightId.setText(String.valueOf(flight.getFlightID()));
         tfFlightNumber.setText(flight.getFlightNumber());
         tfOrigin.setText(flight.getOriginalCity());

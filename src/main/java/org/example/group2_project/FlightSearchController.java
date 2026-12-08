@@ -2,6 +2,7 @@ package org.example.group2_project;
 
 import DBPackage.FlightDao;
 import common.Flight;
+import common.VO;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -90,8 +91,8 @@ public class FlightSearchController {
 
         try {
             // Call your DAO!
-            List<Flight> results = flightDao.searchFlights(from, to, sqlDate);
-            searchResults.setAll(results);
+            List<VO.Flight> results = flightDao.searchFlights(from, to, sqlDate);
+            searchResults.setAll((Flight) results);
             searchTable.setItems(searchResults);
 
             if (results.isEmpty()) {

@@ -1,6 +1,6 @@
 package DBPackage;
 
-import common.Flight;
+import common.VO;
 import common.CustomExceptions.FlightFullyBookedException;
 import common.CustomExceptions.FlightNotFoundException;
 
@@ -11,8 +11,8 @@ import java.util.List;
 public class FlightDao {
 
     // 1. Get all flights (for the Admin Panel)
-    public List<Flight> getAllFlights() throws SQLException {
-        List<Flight> flights = new ArrayList<>();
+    public List<VO.Flight> getAllFlights() throws SQLException {
+        List<VO.Flight> flights = new ArrayList<>();
         String sql = "SELECT * FROM flights";
 
         try (Connection conn = DBUtil.getConnection();
@@ -27,8 +27,8 @@ public class FlightDao {
     }
 
     // 2. Search flights (for the Customer Search View)
-    public List<Flight> searchFlights(String fromCity, String toCity, Date date) throws SQLException {
-        List<Flight> flights = new ArrayList<>();
+    public List<VO.Flight> searchFlights(String fromCity, String toCity, Date date) throws SQLException {
+        List<VO.Flight> flights = new ArrayList<>();
         String sql = "SELECT * FROM flights WHERE LOWER(original_city) = LOWER(?) AND LOWER(destination_city) = LOWER(?) AND DATE(depart_time) = ?";
 
         try (Connection conn = DBUtil.getConnection();
@@ -48,7 +48,7 @@ public class FlightDao {
     }
 
     // 3. Add a new flight (Admin)
-    public void addNewFlight(Flight flight) throws SQLException {
+    public void addNewFlight(VO.Flight flight) throws SQLException {
         String sql = "INSERT INTO flights (flight_number, original_city, destination_city, depart_time, arrive_time, max_capacity, current_passengers, price) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBUtil.getConnection();
@@ -60,7 +60,7 @@ public class FlightDao {
             stmt.setTimestamp(4, flight.getDepartTime());
             stmt.setTimestamp(5, flight.getArriveTime());
             stmt.setInt(6, flight.getMaxCapacity());
-            stmt.setInt(7, 0); // New flights always start with 0 passengers
+            stmt.setInt(7, 0);
             stmt.setDouble(8, flight.getPrice());
 
             stmt.executeUpdate();
@@ -68,7 +68,7 @@ public class FlightDao {
     }
 
     // 4. Update an existing flight (Admin)
-    public void updateFlight(int flightId, Flight flight) throws SQLException, FlightNotFoundException {
+    public void updateFlight(int flightId, VO.Flight flight) throws SQLException, FlightNotFoundException {
         if (!flightExists(flightId)) {
             throw new FlightNotFoundException("Flight with ID " + flightId + " does not exist.");
         }
@@ -108,7 +108,7 @@ public class FlightDao {
         }
     }
 
-    // 6. Validate Capacity (Crucial for Team Member 3)
+    // 6. Validate Capacity
     public void validateFlightCapacity(int flightId) throws SQLException, FlightNotFoundException, FlightFullyBookedException {
         String sql = "SELECT max_capacity, current_passengers FROM flights WHERE flight_id = ?";
 
@@ -145,8 +145,8 @@ public class FlightDao {
         }
     }
 
-    private Flight mapResultSetToFlight(ResultSet rs) throws SQLException {
-        return new Flight(
+    private VO.Flight mapResultSetToFlight(ResultSet rs) throws SQLException {
+        return new VO.Flight(
                 rs.getInt("flight_id"),
                 rs.getString("flight_number"),
                 rs.getString("original_city"),
