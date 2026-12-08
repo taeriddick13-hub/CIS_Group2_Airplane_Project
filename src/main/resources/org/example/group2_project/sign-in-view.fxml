@@ -19,6 +19,7 @@
             <Label style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Create Account"/>
             <TextField fx:id="username" promptText="Username"/>
             <PasswordField fx:id="password" promptText="Password"/>
+            <PasswordField fx:id="ssn" promptText="Social Security number"/>
             <TextField fx:id="email" promptText="Email"/>
             <TextField fx:id="firstName" promptText="First name"/>
             <TextField fx:id="lastName" promptText="Last name"/>

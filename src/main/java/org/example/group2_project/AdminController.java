@@ -1,8 +1,7 @@
 package org.example.group2_project;
 
-import DBPackage.FlightDao;
-import common.CustomExceptions;
-import common.VO;
+import VO.Flight;
+import bizlogic.Facade;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -11,21 +10,22 @@ import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class AdminController {
 
     // 1. Declare the UI elements using the fx:id from your FXML
-    @FXML private TableView<VO.Flight> flightTable;
-    @FXML private TableColumn<VO.Flight, Integer> colFlightId;
-    @FXML private TableColumn<VO.Flight, String> colFlightNumber;
-    @FXML private TableColumn<VO.Flight, String> colOrigin;
-    @FXML private TableColumn<VO.Flight, String> colDestination;
-    @FXML private TableColumn<VO.Flight, Timestamp> colDepartTime;
-    @FXML private TableColumn<VO.Flight, Timestamp> colArriveTime;
-    @FXML private TableColumn<VO.Flight, Integer> colMaxCapacity;
-    @FXML private TableColumn<VO.Flight, Integer> colCurrentPassengers;
-    @FXML private TableColumn<VO.Flight, Double> colPrice;
+    @FXML private TableView<Flight> flightTable;
+    @FXML private TableColumn<Flight, Integer> colFlightId;
+    @FXML private TableColumn<Flight, String> colFlightNumber;
+    @FXML private TableColumn<Flight, String> colOrigin;
+    @FXML private TableColumn<Flight, String> colDestination;
+    @FXML private TableColumn<Flight, Timestamp> colDepartTime;
+    @FXML private TableColumn<Flight, Timestamp> colArriveTime;
+    @FXML private TableColumn<Flight, Integer> colMaxCapacity;
+    @FXML private TableColumn<Flight, Integer> colCurrentPassengers;
+    @FXML private TableColumn<Flight, Double> colPrice;
 
     @FXML private TextField tfFlightId;
     @FXML private TextField tfFlightNumber;
@@ -40,21 +40,25 @@ public class AdminController {
     @FXML private Button btnAdd;
 
     // 2. Create the DAO and the list that feeds the table
-    private final FlightDao flightDao = new FlightDao();
-    private final ObservableList<VO.Flight> flightList = FXCollections.observableArrayList();
+    private final Facade facade = new Facade();
+    private final ObservableList<Flight> flightList = FXCollections.observableArrayList();
 
     // 3. The initialize() method runs automatically when the screen loads
     @FXML
     public void initialize() {
         // Connect the Table Columns to the Flight object getters
-        colFlightId.setCellValueFactory(new PropertyValueFactory<>("flightID"));
+        colFlightId.setCellValueFactory(new PropertyValueFactory<>("flightId"));
         colFlightNumber.setCellValueFactory(new PropertyValueFactory<>("flightNumber"));
-        colOrigin.setCellValueFactory(new PropertyValueFactory<>("originalCity"));
-        colDestination.setCellValueFactory(new PropertyValueFactory<>("destinationCity"));
-        colDepartTime.setCellValueFactory(new PropertyValueFactory<>("departTime"));
-        colArriveTime.setCellValueFactory(new PropertyValueFactory<>("arriveTime"));
-        colMaxCapacity.setCellValueFactory(new PropertyValueFactory<>("maxCapacity"));
-        colCurrentPassengers.setCellValueFactory(new PropertyValueFactory<>("currentPassengers"));
+        colOrigin.setCellValueFactory(new PropertyValueFactory<>("fromCity"));
+        colDestination.setCellValueFactory(new PropertyValueFactory<>("toCity"));
+        colDepartTime.setCellValueFactory(cellData ->
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        Timestamp.valueOf(cellData.getValue().getDepartureTime())));
+        colArriveTime.setCellValueFactory(cellData ->
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        Timestamp.valueOf(cellData.getValue().getArrivalTime())));
+        colMaxCapacity.setCellValueFactory(new PropertyValueFactory<>("totalSeats"));
+        colCurrentPassengers.setCellValueFactory(new PropertyValueFactory<>("bookedSeats"));
         colPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
 
         // When a user clicks a row in the table, fill the text fields
@@ -76,8 +80,12 @@ public class AdminController {
     @FXML
     private void onAddClick() {
         try {
-            VO.Flight newFlight = getFlightFromForm(false);
-            flightDao.addNewFlight(newFlight);
+            Flight newFlight = getFlightFromForm(false);
+            if (!facade.addFlight(newFlight.getFlightNumber(), newFlight.getFromCity(),
+                    newFlight.getToCity(), newFlight.getDepartureTime(),
+                    newFlight.getArrivalTime(), newFlight.getTotalSeats(), newFlight.getPrice())) {
+                throw new SQLException("The flight could not be added.");
+            }
             loadFlightData(); // Refresh table
             clearForm();
             showAlert("Success", "Flight added successfully.");
@@ -102,15 +110,16 @@ public class AdminController {
     private void onUpdateClick() {
         try {
             int flightId = Integer.parseInt(tfFlightId.getText().trim());
-            VO.Flight updatedFlight = getFlightFromForm(true);
-            flightDao.updateFlight(flightId, updatedFlight);
+            Flight updatedFlight = getFlightFromForm(true);
+            updatedFlight.setFlightId(flightId);
+            if (!facade.updateFlight(updatedFlight)) {
+                throw new SQLException("The flight could not be updated.");
+            }
             loadFlightData(); // Refresh table
             clearForm();
             showAlert("Success", "Flight updated successfully.");
         } catch (NumberFormatException e) {
             showAlert("Error", "Please select a valid flight ID.");
-        } catch (CustomExceptions.FlightNotFoundException e) {
-            showAlert("Not Found", e.getMessage());
         } catch (Exception e) {
             showAlert("Error", "Could not update flight: " + e.getMessage());
         }
@@ -126,15 +135,15 @@ public class AdminController {
             confirm.showAndWait();
 
             if (confirm.getResult() == ButtonType.YES) {
-                flightDao.deleteFlight(flightId);
+                if (!facade.deleteFlight(flightId)) {
+                    throw new SQLException("The flight could not be deleted.");
+                }
                 loadFlightData(); // Refresh table
                 clearForm();
                 showAlert("Success", "Flight deleted.");
             }
         } catch (NumberFormatException e) {
             showAlert("Error", "Please select a flight to delete.");
-        } catch (CustomExceptions.FlightNotFoundException e) {
-            showAlert("Not Found", e.getMessage());
         } catch (Exception e) {
             showAlert("Error", "Could not delete flight: " + e.getMessage());
         }
@@ -143,48 +152,43 @@ public class AdminController {
     // --- Helper Methods ---
 
     private void loadFlightData() {
-        try {
-            List<VO.Flight> flights = flightDao.getAllFlights();
-            flightList.setAll(flights);
-            flightTable.setItems(flightList);
-        } catch (SQLException e) {
-            // If the database teammate hasn't finished yet, this error will show.
-            System.out.println("Database not ready: " + e.getMessage());
-
-        }
+        List<Flight> flights = facade.getAllFlights();
+        flightList.setAll(flights);
+        flightTable.setItems(flightList);
     }
 
     // Grabs text from the form and turns it into a Flight object
-    private VO.Flight getFlightFromForm(boolean includeId) {
+    private Flight getFlightFromForm(boolean includeId) {
         int id = includeId ? Integer.parseInt(tfFlightId.getText().trim()) : 0;
         String num = tfFlightNumber.getText().trim();
         String origin = tfOrigin.getText().trim();
         String dest = tfDestination.getText().trim();
 
         // Convert String from textfield to Timestamp (Requires format: yyyy-mm-dd hh:mm:ss)
-        Timestamp depart = Timestamp.valueOf(tfDepartTime.getText().trim());
-        Timestamp arrive = Timestamp.valueOf(tfArriveTime.getText().trim());
+        LocalDateTime depart = LocalDateTime.parse(
+                tfDepartTime.getText().trim().replace(' ', 'T'));
+        LocalDateTime arrive = LocalDateTime.parse(
+                tfArriveTime.getText().trim().replace(' ', 'T'));
 
         int maxCap = Integer.parseInt(tfMaxCapacity.getText().trim());
         int currentPass = tfCurrentPassengers.getText().isEmpty() ? 0 : Integer.parseInt(tfCurrentPassengers.getText().trim());
         double price = Double.parseDouble(tfPrice.getText().trim());
 
-        return new VO.Flight(id, num, origin, dest, depart, arrive, maxCap, currentPass, price);
+        return new Flight(id, num, origin, dest, depart, arrive, maxCap, currentPass, price);
     }
 
     // Fills the text fields when a table row is clicked
-    private void populateFormFields(VO.Flight flight) {
-        tfFlightId.setText(String.valueOf(flight.getFlightID()));
+    private void populateFormFields(Flight flight) {
+        tfFlightId.setText(String.valueOf(flight.getFlightId()));
         tfFlightNumber.setText(flight.getFlightNumber());
-        tfOrigin.setText(flight.getOriginalCity());
-        tfDestination.setText(flight.getDestinationCity());
+        tfOrigin.setText(flight.getFromCity());
+        tfDestination.setText(flight.getToCity());
 
-        // Timestamp.toString() automatically formats it correctly for the text field
-        tfDepartTime.setText(flight.getDepartTime().toString());
-        tfArriveTime.setText(flight.getArriveTime().toString());
+        tfDepartTime.setText(flight.getDepartureTime().toString());
+        tfArriveTime.setText(flight.getArrivalTime().toString());
 
-        tfMaxCapacity.setText(String.valueOf(flight.getMaxCapacity()));
-        tfCurrentPassengers.setText(String.valueOf(flight.getCurrentPassengers()));
+        tfMaxCapacity.setText(String.valueOf(flight.getTotalSeats()));
+        tfCurrentPassengers.setText(String.valueOf(flight.getBookedSeats()));
         tfPrice.setText(String.valueOf(flight.getPrice()));
     }
 

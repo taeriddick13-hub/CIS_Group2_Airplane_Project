@@ -1,6 +1,8 @@
 package org.example.group2_project;
 
-import common.VO;
+import bizlogic.Facade;
+import VO.Customer;
+import VO.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -91,9 +93,14 @@ public class ForgotPasswordController {
         }
 
         try {
-            VO.Customer customer = facade.recoverCustomer(accountName, answer);
-            if (customer == null) {
+            String recoveredPassword = facade.recoverPassword(accountName, answer);
+            if (recoveredPassword == null || !facade.login(accountName, recoveredPassword)) {
                 status.setText("The username or security answer is incorrect.");
+                return;
+            }
+            User loggedInUser = facade.getCurrentUser();
+            if (!(loggedInUser instanceof Customer customer)) {
+                status.setText("Password recovery is only available for customer accounts.");
                 return;
             }
 
