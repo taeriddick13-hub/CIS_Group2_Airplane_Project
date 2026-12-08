@@ -107,7 +107,7 @@ public class Bizlogic {
 
                 if (!saved) {
                     return new BookingResult(false,
-                            "Could not complete booking (flight may have just filled up).");
+                            "Could not complete booking because the flight is no longer available.");
                 }
 
                 if (user instanceof Customer) {
@@ -117,6 +117,7 @@ public class Bizlogic {
                 return new BookingResult(true,
                         "Flight " + latestFlight.getFlightNumber() + " booked successfully.");
             } catch (Exception e) {
+                System.err.println("Error booking flight: " + e.getMessage());
                 return new BookingResult(false, "Error while booking flight: " + e.getMessage());
             }
         }

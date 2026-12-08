@@ -6,9 +6,12 @@ import VO.Flight;
 import bizlogic.Bizlogic;
 import bizlogic.Facade;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 import javafx.beans.property.SimpleStringProperty;
@@ -23,6 +26,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.stage.Stage;
 
 public class CustomerDashboardController {
 
@@ -101,6 +105,7 @@ public class CustomerDashboardController {
 
     public void setCustomer(Customer customer) {
         this.currentCustomer = customer;
+        facade.setCurrentUser(customer);
         if (customer != null && customer.getFirstName() != null && !customer.getFirstName().isEmpty()) {
             customerNameLabel.setText("Welcome, " + customer.getFirstName());
             refreshBookedFlights();
@@ -190,7 +195,20 @@ public class CustomerDashboardController {
         facade.logout();
         currentCustomer = null;
         bookedFlights.clear();
-        setInfoStatus("Logged out.");
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    HelloApplication.class.getResource("hello-view.fxml"));
+            Scene scene = new Scene(loader.load());
+            Stage stage = (Stage) logoutButton.getScene().getWindow();
+            stage.setTitle("Log In");
+            stage.setScene(scene);
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Logout Failed");
+            alert.setHeaderText("Unable to return to the login screen.");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
     }
 
     private void configureAvailableTable() {

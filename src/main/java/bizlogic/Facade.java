@@ -63,6 +63,10 @@ public class Facade {
         return currentUser;
     }
 
+    public void setCurrentUser(User user) {
+        this.currentUser = user;
+    }
+
     public boolean isLoggedIn() {
         return currentUser != null;
     }

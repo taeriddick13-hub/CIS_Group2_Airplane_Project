@@ -19,7 +19,7 @@ import java.util.List;
 public class BookingDao {
 
     // Creates a booking and increments booked_seats atomically inside a transaction
-    public boolean createBooking(Booking booking) {
+    public boolean createBooking(Booking booking) throws SQLException {
         String insertSql = "INSERT INTO bookings (user_id, flight_id, booked_at) VALUES (?, ?, ?)";
         String incrementSeatSql = "UPDATE flights SET booked_seats = booked_seats + 1 " +
                 "WHERE flight_id = ? AND booked_seats < total_seats";
@@ -54,12 +54,11 @@ public class BookingDao {
             conn.commit();
             return true;
         } catch (SQLException e) {
-            System.err.println("Error creating booking: " + e.getMessage());
             rollbackQuietly(conn);
+            throw e;
         } finally {
             resetAndClose(conn);
         }
-        return false;
     }
 
     // Deletes a booking from the user's account and frees a seat on the flight

@@ -48,8 +48,11 @@ public class HelloController {
             }
             if (facade.isAdmin()) {
                 FXMLLoader loader = new FXMLLoader(HelloController.class.getResource("admin-view.fxml"));
+                Scene scene = new Scene(loader.load());
+                AdminController controller = loader.getController();
+                controller.setCurrentUser(user);
                 stage.setTitle("Admin Dashboard");
-                stage.setScene(new Scene(loader.load()));
+                stage.setScene(scene);
             } else {
                 FXMLLoader loader = new FXMLLoader(HelloController.class.getResource("customer-view.fxml"));
                 Scene scene = new Scene(loader.load());

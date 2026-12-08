@@ -1,6 +1,7 @@
 package org.example.group2_project;
 
 import VO.Flight;
+import VO.User;
 import bizlogic.Facade;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -42,6 +43,10 @@ public class AdminController {
     // 2. Create the DAO and the list that feeds the table
     private final Facade facade = new Facade();
     private final ObservableList<Flight> flightList = FXCollections.observableArrayList();
+
+    public void setCurrentUser(User user) {
+        facade.setCurrentUser(user);
+    }
 
     // 3. The initialize() method runs automatically when the screen loads
     @FXML
